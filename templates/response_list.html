@@ -1,0 +1,116 @@
+{% extends 'flatpages/default.html' %}
+
+{% block title %}Мои отклики{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+            <!-- Фильтр по объявлениям -->
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h4 class="h6 mb-0">Фильтр</h4>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="mb-0">
+                        <div class="mb-3">
+                            <label for="advertisement" class="form-label">Объявление:</label>
+                            <select name="advertisement" id="advertisement" class="form-select">
+                                <option value="">Все объявления</option>
+                                {% for ad in user_advertisements %}
+                                <option value="{{ ad.pk }}" 
+                                        {% if current_advertisement == ad.pk|stringformat:"i" %}selected{% endif %}>
+                                    {{ ad.title|truncatechars:30 }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Применить</button>
+                            <a href="{% url 'response_list' %}" class="btn btn-outline-secondary mt-2">
+                                Сбросить
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-9">
+            <!-- Список откликов -->
+            <div class="card shadow">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h3 class="h5 mb-0">Отклики на мои объявления</h3>
+                    <span class="badge bg-primary">{{ responses.count }}</span>
+                </div>
+                
+                {% if responses %}
+                <div class="list-group list-group-flush">
+                    {% for response in responses %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <strong>{{ response.advertisement.title }}</strong>
+                                <span class="badge bg-{% if response.status == 'accepted' %}success{% elif response.status == 'rejected' %}danger{% else %}warning{% endif %} ms-2">
+                                    {{ response.get_status_display }}
+                                </span>
+                            </div>
+                            <small class="text-muted">
+                                {{ response.created_at|date:"d.m.Y H:i" }}
+                            </small>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <strong>От:</strong> {{ response.author.username }}<br>
+                            {{ response.content|linebreaksbr }}
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                {% if response.status == 'pending' %}
+                                <form method="post" action="{% url 'response_accept' response.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        Принять
+                                    </button>
+                                </form>
+                                <form method="post" action="{% url 'response_reject' response.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        Отклонить
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <form method="post" action="{% url 'response_delete' response.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                            onclick="return confirm('Удалить этот отклик?')">
+                                        Удалить
+                                    </button>
+                                </form>
+                                <a href="{% url 'advertisement_detail' response.advertisement.pk %}" 
+                                   class="btn btn-sm btn-outline-secondary">
+                                    К объявлению
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-chat-dots fs-1 text-muted"></i>
+                    <h4 class="h5 mt-3">Нет откликов</h4>
+                    <p class="text-muted">На ваши объявления пока нет откликов</p>
+                    <a href="{% url 'advertisement_list' %}" class="btn btn-primary">
+                        Посмотреть объявления
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

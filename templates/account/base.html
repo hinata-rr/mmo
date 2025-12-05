@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block head_title %}News Portal{% endblock %}</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 500px; margin: 50px auto; padding: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; }
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%; padding: 8px; border: 1px solid #ddd;
+        }
+        button {
+            background: #007bff; color: white; padding: 10px 20px;
+            border: none; cursor: pointer;
+        }
+        .error { color: red; margin: 10px 0; }
+        .success { color: green; margin: 10px 0; }
+        .links { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    {% block content %}
+    {% endblock %}
+
+    <div class="links">
+        <a href="{% url 'advertisement_list' %}">← К объявлениям</a>
+    </div>
+</body>
+</html>

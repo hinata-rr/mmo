@@ -1,0 +1,132 @@
+{% extends 'flatpages/default.html' %}
+
+{% block title %}{{ advertisement.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Объявление -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h1 class="h3 mb-0">{{ advertisement.title }}</h1>
+                        <span class="badge bg-primary">{{ advertisement.category.get_name_display }}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        {{ advertisement.content|safe }}
+                    </div>
+                    
+                    <div class="border-top pt-3">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <small class="text-muted">
+                                    <strong>Автор:</strong> {{ advertisement.author.username }}
+                                </small>
+                            </div>
+                            <div class="col-md-6 text-md-end">
+                                <small class="text-muted">
+                                    <strong>Создано:</strong> {{ advertisement.created_at|date:"d.m.Y H:i" }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if user == advertisement.author %}
+                <div class="card-footer bg-light">
+                    <div class="btn-group">
+                        <a href="{% url 'advertisement_update' advertisement.pk %}" class="btn btn-sm btn-outline-primary">
+                            Редактировать
+                        </a>
+                        <a href="{% url 'advertisement_delete' advertisement.pk %}" class="btn btn-sm btn-outline-danger">
+                            Удалить
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Отклики -->
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h3 class="h5 mb-0">Отклики ({{ advertisement.responses.count }})</h3>
+                </div>
+                <div class="card-body">
+                    {% if user.is_authenticated and user != advertisement.author %}
+                    <!-- Форма для создания отклика -->
+                    <div class="mb-4">
+                        <form method="post" action="{% url 'response_create' advertisement.pk %}">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="id_content" class="form-label">Ваш отклик:</label>
+                                <textarea name="content" id="id_content" rows="3" 
+                                          class="form-control" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                Отправить отклик
+                            </button>
+                        </form>
+                    </div>
+                    <hr>
+                    {% elif not user.is_authenticated %}
+                    <div class="alert alert-info">
+                        <a href="{% url 'account_login' %}">Войдите</a>, чтобы оставить отклик
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Список откликов -->
+                    {% if advertisement.responses.all %}
+                    <div class="list-group">
+                        {% for response in advertisement.responses.all %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="me-3">
+                                    <strong>{{ response.author.username }}</strong>
+                                    <span class="badge bg-{% if response.status == 'accepted' %}success{% elif response.status == 'rejected' %}danger{% else %}warning{% endif %} ms-2">
+                                        {{ response.get_status_display }}
+                                    </span>
+                                </div>
+                                <small class="text-muted">
+                                    {{ response.created_at|date:"d.m.Y H:i" }}
+                                </small>
+                            </div>
+                            <div class="mt-2">{{ response.content|linebreaks }}</div>
+                            
+                            {% if user == advertisement.author and response.status == 'pending' %}
+                            <div class="mt-2">
+                                <form method="post" action="{% url 'response_accept' response.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        Принять
+                                    </button>
+                                </form>
+                                <form method="post" action="{% url 'response_reject' response.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        Отклонить
+                                    </button>
+                                </form>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-4">Откликов пока нет</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Кнопка возврата -->
+            <div class="mt-4">
+                <a href="{% url 'advertisement_list' %}" class="btn btn-outline-secondary">
+                    ← Назад к списку объявлений
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

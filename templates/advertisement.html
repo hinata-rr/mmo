@@ -1,0 +1,142 @@
+{% extends 'flatpages/default.html' %}
+
+{% block title %}Доска объявлений{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">Доска объявлений</h1>
+
+            <!-- Форма фильтрации -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-6">
+                            <label for="id_title" class="form-label">Поиск по заголовку</label>
+                            <input type="text" name="title" id="id_title" class="form-control"
+                                   placeholder="Поиск по заголовку" value="{{ request.GET.title }}">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="id_category" class="form-label">Категория</label>
+                            <select name="category" id="id_category" class="form-select">
+                                <option value="">Все категории</option>
+                                {% for cat in categories %}
+                                    <option value="{{ cat.id }}"
+                                            {% if request.GET.category == cat.id|stringformat:"i" %}selected{% endif %}>
+                                        {{ cat.get_name_display }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-2 d-flex align-items-end">
+                            <div class="d-flex gap-2 w-100">
+                                <button type="submit" class="btn btn-primary flex-grow-1">Применить</button>
+                                <a href="{% url 'advertisement_list' %}" class="btn btn-secondary">Сбросить</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Список объявлений -->
+            {% if advertisements %}
+                <div class="row">
+                    {% for ad in advertisements %}
+                    <div class="col-12 mb-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">
+                                    <a href="{% url 'advertisement_detail' ad.id %}" class="text-decoration-none">
+                                        {{ ad.title }}
+                                    </a>
+                                </h4>
+
+                                <div class="mb-3 text-muted small">
+                                    <i class="bi bi-person"></i> {{ ad.author.username }} |
+                                    <i class="bi bi-tag"></i> {{ ad.category.get_name_display }} |
+                                    <i class="bi bi-clock"></i> {{ ad.created_at|date:"d.m.Y H:i" }}
+                                    {% if ad.responses.count %}
+                                        | <i class="bi bi-chat"></i> {{ ad.responses.count }} отклик(ов)
+                                    {% endif %}
+                                </div>
+
+                                <div class="card-text">
+                                    {{ ad.content|safe|truncatechars_html:300 }}
+                                </div>
+
+                                <div class="mt-3">
+                                    <a href="{% url 'advertisement_detail' ad.id %}" class="btn btn-sm btn-outline-primary">
+                                        Читать полностью
+                                    </a>
+                                    {% if user.is_authenticated %}
+                                    <a href="{% url 'response_create' ad.id %}" class="btn btn-sm btn-outline-success">
+                                        <i class="bi bi-chat-left"></i> Откликнуться
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info text-center py-4">
+                    <i class="bi bi-info-circle display-4 d-block mb-3"></i>
+                    <h4>Объявления не найдены</h4>
+                    <p class="mb-0">Попробуйте изменить параметры фильтра или создайте первое объявление!</p>
+                </div>
+            {% endif %}
+
+            <!-- Пагинация -->
+            {% if is_paginated %}
+            <nav aria-label="Навигация по страницам">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if request.GET.title %}&title={{ request.GET.title }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">
+                                Первая
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.title %}&title={{ request.GET.title }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">
+                                Назад
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if request.GET.title %}&title={{ request.GET.title }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">
+                                    {{ num }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.title %}&title={{ request.GET.title }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">
+                                Вперед
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.title %}&title={{ request.GET.title }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">
+                                Последняя
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

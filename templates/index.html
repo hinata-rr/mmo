@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+{% load tz %}
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Главная - Фанатский сервер MMORPG</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-body text-center p-5">
+                        <h1 class="mb-4">Добро пожаловать!</h1>
+                        <p class="lead mb-4">
+                            Добро пожаловать на фанатский сервер MMORPG.
+                            Присоединяйтесь к нашему сообществу!
+                        </p>
+
+                        <!-- Отображение текущего времени -->
+                        <div class="alert alert-info">
+                            <strong>Текущее время:</strong><br>
+                            {% get_current_timezone as TIME_ZONE %}
+                            {% timezone TIME_ZONE %}
+                                {{ current_time|date:"d.m.Y H:i:s" }}
+                            {% endtimezone %}
+                            <br>
+                            <small>Часовой пояс:
+                                {% if request.session.django_timezone %}
+                                    {{ request.session.django_timezone }}
+                                {% else %}
+                                    {{ TIME_ZONE }}
+                                {% endif %}
+                            </small>
+                        </div>
+
+                        <a href="{% url 'advertisement_list' %}" class="btn btn-primary btn-lg mb-3">
+                            Перейти к объявлениям
+                        </a>
+
+                        <!-- Форма часового пояса -->
+                        <div class="mt-4">
+                            <form method="post">
+                                {% csrf_token %}
+                                <label class="form-label">Выберите часовой пояс:</label>
+                                <select name="timezone" class="form-select mb-2">
+                                    <option value="">-- Выберите часовой пояс --</option>
+                                    {% for tz in timezones %}
+                                        <option value="{{ tz }}" {% if request.session.django_timezone == tz %}selected{% endif %}>
+                                            {{ tz }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-outline-secondary w-100">
+                                    Сохранить часовой пояс
+                                </button>
+                                <small class="text-muted">После сохранения страница будет перезагружена</small>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

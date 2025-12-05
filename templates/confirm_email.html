@@ -1,0 +1,67 @@
+{% extends 'flatpages/default.html' %}
+
+{% block title %}Подтверждение email{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h2 class="h4 mb-0">Подтверждение email</h2>
+                </div>
+                <div class="card-body p-4 text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-envelope-check fs-1 text-primary"></i>
+                        <h3 class="h5 mt-3">Проверьте вашу почту</h3>
+                        <p class="text-muted">
+                            Мы отправили 6-значный код подтверждения на email:<br>
+                            <strong>{{ request.session.user_email }}</strong>
+                        </p>
+                    </div>
+                    
+                    <form method="post" class="mb-4">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="code" class="form-label">Введите код подтверждения:</label>
+                            <input type="text" 
+                                   id="code" 
+                                   name="code" 
+                                   class="form-control form-control-lg text-center" 
+                                   maxlength="6" 
+                                   placeholder="123456"
+                                   required
+                                   pattern="\d{6}"
+                                   title="Введите 6 цифр">
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                Подтвердить
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <hr>
+                    
+                    <form method="post" action="{% url 'resend_code' %}">
+                        {% csrf_token %}
+                        <p class="text-muted mb-2">Не получили код?</p>
+                        <button type="submit" class="btn btn-outline-primary">
+                            Отправить код повторно
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    input[type="text"] {
+        letter-spacing: 10px;
+        font-size: 2rem;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
